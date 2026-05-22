@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>행정 판단 네비게이션 시스템 v1.0</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg-p:#fff;--bg-s:#f5f5f0;--bg-t:#eeede8;
+  --bg-info:#e6f1fb;--bg-danger:#fcebeb;--bg-success:#eaf3de;--bg-warning:#faeeda;
+  --tx-p:#1a1a18;--tx-s:#666664;--tx-info:#185FA5;--tx-danger:#A32D2D;--tx-success:#27500A;--tx-warning:#854F0B;
+  --bd-t:rgba(0,0,0,.12);--bd-s:rgba(0,0,0,.22);--bd-p:rgba(0,0,0,.35);
+  --bd-info:#378ADD;--bd-danger:#E24B4A;--bd-success:#639922;--bd-warning:#EF9F27;
+  --r-md:8px;--r-lg:12px;
+  --font:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --mono:'SF Mono','Fira Code','Consolas',monospace
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg-p:#1e1e1c;--bg-s:#2a2a27;--bg-t:#333330;
+  --bg-info:#042C53;--bg-danger:#501313;--bg-success:#173404;--bg-warning:#412402;
+  --tx-p:#f0ede6;--tx-s:#999890;--tx-info:#85B7EB;--tx-danger:#F09595;--tx-success:#C0DD97;--tx-warning:#FAC775;
+  --bd-t:rgba(255,255,255,.12);--bd-s:rgba(255,255,255,.22);--bd-p:rgba(255,255,255,.38)
+}}
+body{background:var(--bg-t);min-height:100vh;display:flex;justify-content:center;padding:1.5rem 1rem;font-family:var(--font);font-size:13px}
+.container{width:100%;max-width:900px}
+.w{padding:1.25rem 0}
+.app-title{font-size:16px;font-weight:600;color:var(--tx-p);margin-bottom:2px}
+.app-sub{font-size:11px;color:var(--tx-s);margin-bottom:1rem}
+.mode-tabs{display:flex;background:var(--bg-s);border:.5px solid var(--bd-t);border-radius:var(--r-lg);padding:3px;margin-bottom:.75rem;gap:3px}
+.mode-tab{flex:1;height:34px;border:none;border-radius:calc(var(--r-md) - 1px);font-size:12px;font-weight:500;cursor:pointer;font-family:var(--font);color:var(--tx-s);background:transparent;transition:all .18s;display:flex;align-items:center;justify-content:center;gap:6px}
+.mode-tab.on{background:var(--bg-p);color:var(--tx-p);border:.5px solid var(--bd-t)}
+.tdot{width:7px;height:7px;border-radius:50%;background:var(--bd-s);flex-shrink:0}
+.mode-tab.on .tdot.t1{background:#E24B4A}
+.mode-tab.on .tdot.t2{background:#EF9F27}
+.mode-tab.on .tdot.t3{background:#1D9E75}
+.tree-info{padding:10px 14px;background:var(--bg-p);border:.5px solid var(--bd-t);border-radius:var(--r-lg);margin-bottom:.625rem;display:flex;align-items:center;gap:12px}
+.tree-info-icon{font-size:22px;flex-shrink:0}
+.tree-info-title{font-size:13px;font-weight:600;color:var(--tx-p)}
+.tree-info-desc{font-size:11px;color:var(--tx-s);margin-top:2px}
+.tree-info-basis{font-size:10px;color:var(--tx-info);font-family:var(--mono);margin-top:3px}
+.step-bar{display:flex;align-items:center;background:var(--bg-p);border:.5px solid var(--bd-t);border-radius:var(--r-lg);overflow:hidden;padding:9px 16px;margin-bottom:.75rem;gap:0}
+.step-item{display:flex;align-items:center;gap:6px;flex:1}
+.step-item+.step-item::before{content:'›';color:var(--bd-s);margin-right:6px;font-size:15px}
+.step-dot{width:20px;height:20px;border-radius:50%;background:var(--bg-s);border:.5px solid var(--bd-s);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:var(--tx-s);flex-shrink:0}
+.step-dot.done{background:var(--bg-success);border-color:var(--bd-success);color:var(--tx-success)}
+.step-dot.active{background:#0A2A5C;border-color:#0A2A5C;color:#fff}
+.step-label{font-size:11px;color:var(--tx-s)}
+.step-item.active .step-label{color:var(--tx-p);font-weight:500}
+.split-layout{display:grid;grid-template-columns:1fr 1fr;gap:.625rem;margin-bottom:.625rem}
+@media(max-width:620px){.split-layout{grid-template-columns:1fr}}
+.q-panel{background:var(--bg-p);border:.5px solid var(--bd-t);border-radius:var(--r-lg);padding:.875rem 1.125rem}
+.q-step-label{font-size:10px;font-weight:500;letter-spacing:.07em;color:var(--tx-s);margin-bottom:6px}
+.q-text{font-size:14px;font-weight:500;color:var(--tx-p);margin-bottom:14px;line-height:1.5}
+.choice-list{display:flex;flex-direction:column;gap:6px}
+.choice-btn{display:flex;align-items:center;gap:10px;padding:10px 13px;border:.5px solid var(--bd-s);border-radius:var(--r-md);background:var(--bg-s);cursor:pointer;font-family:var(--font);font-size:13px;color:var(--tx-p);text-align:left;transition:all .15s;width:100%}
+.choice-btn:hover{background:var(--bg-info);border-color:var(--bd-info);color:var(--tx-info)}
+.choice-icon{font-size:16px;flex-shrink:0}
+.choice-label{flex:1}
+.choice-arrow{font-size:13px;opacity:.4}
+.num-row{display:flex;gap:8px;align-items:flex-end;margin-bottom:6px}
+.num-row input{flex:1;height:38px;padding:0 10px;border:.5px solid var(--bd-s);border-radius:var(--r-md);background:var(--bg-p);color:var(--tx-p);font-size:14px;font-family:var(--font);outline:none}
+.num-row input:focus{border-color:var(--bd-p);box-shadow:0 0 0 2px var(--bg-info)}
+.num-unit{font-size:13px;color:var(--tx-s);white-space:nowrap;padding-bottom:10px}
+.btn-confirm{height:38px;padding:0 16px;background:#0A2A5C;color:#fff;border:none;border-radius:var(--r-md);font-size:13px;font-weight:500;cursor:pointer;font-family:var(--font);white-space:nowrap}
+.btn-confirm:hover{opacity:.85}
+.num-hint{font-size:10px;color:var(--tx-s);line-height:1.5}
+.path-history{margin-bottom:8px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;min-height:20px}
+.ph-label{font-size:10px;color:var(--tx-s);margin-right:2px}
+.ph-chip{font-size:10px;padding:2px 7px;background:var(--bg-info);border:.5px solid var(--bd-info);border-radius:3px;color:var(--tx-info)}
+.law-panel{background:var(--bg-info);border:.5px solid var(--bd-info);border-radius:var(--r-lg);padding:.875rem 1.125rem}
+.law-panel-label{font-size:10px;font-weight:500;letter-spacing:.07em;color:var(--tx-info);margin-bottom:8px;display:flex;align-items:center;gap:5px}
+.law-basis{font-size:11px;font-weight:600;color:var(--tx-info);margin-bottom:8px;font-family:var(--mono)}
+.law-text{font-size:12px;color:var(--tx-p);line-height:1.75;white-space:pre-line}
+.law-empty{font-size:12px;color:var(--tx-s);line-height:1.6;opacity:.7}
+.conclude-card{border-radius:var(--r-lg);padding:14px 16px;margin-bottom:.625rem}
+.conclude-card.req{background:var(--bg-danger);border:.5px solid var(--bd-danger)}
+.conclude-card.exempt{background:var(--bg-success);border:.5px solid var(--bd-success)}
+.conclude-card.no{background:var(--bg-s);border:.5px solid var(--bd-s)}
+.conclude-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.conclude-icon{font-size:24px}
+.conclude-title{font-size:15px;font-weight:600}
+.conclude-card.req .conclude-title{color:var(--tx-danger)}
+.conclude-card.exempt .conclude-title{color:var(--tx-success)}
+.conclude-card.no .conclude-title{color:var(--tx-s)}
+.conclude-reason{font-size:12px;color:var(--tx-p);line-height:1.6;margin-bottom:8px}
+.conclude-basis{font-size:10px;font-family:var(--mono);color:var(--tx-s);margin-bottom:12px}
+.facility-label{font-size:10px;font-weight:500;letter-spacing:.07em;color:var(--tx-s);margin-bottom:6px}
+.facility-list{display:flex;flex-direction:column;gap:4px}
+.facility-item{display:flex;align-items:center;gap:8px;padding:7px 10px;background:var(--bg-p);border:.5px solid var(--bd-t);border-radius:var(--r-md)}
+.facility-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.conclude-card.req .facility-dot{background:var(--tx-danger)}
+.conclude-card.exempt .facility-dot{background:var(--tx-success)}
+.conclude-card.no .facility-dot{background:var(--tx-s)}
+.facility-name{font-size:12px;font-weight:500;color:var(--tx-p)}
+.report-box{background:var(--bg-p);border:.5px solid var(--bd-s);border-radius:var(--r-lg);overflow:hidden;margin-bottom:.625rem}
+.report-head{background:#0A2A5C;padding:10px 14px;display:flex;align-items:center;justify-content:space-between}
+.report-head-t{font-size:13px;font-weight:500;color:#fff}
+.report-body{padding:14px;background:var(--bg-s)}
+.report-pre{font-family:var(--mono);font-size:11px;color:var(--tx-p);line-height:1.85;white-space:pre-wrap;word-break:break-all}
+.action-row{display:flex;gap:7px;margin-bottom:.625rem}
+.act-btn{flex:1;height:38px;border-radius:var(--r-md);font-size:12px;font-weight:500;cursor:pointer;border:.5px solid;font-family:var(--font);transition:opacity .15s}
+.ab-reset{background:transparent;border-color:var(--bd-t);color:var(--tx-s)}
+.ab-reset:hover{background:var(--bg-s)}
+.ab-copy{background:var(--bg-s);border-color:var(--bd-s);color:var(--tx-p)}
+.ab-copy:hover{opacity:.75}
+.ab-print{background:#0A2A5C;border-color:#0A2A5C;color:#fff}
+.ab-print:hover{opacity:.85}
+.disclaimer{margin-top:.75rem;padding:10px 14px;background:var(--bg-warning);border:.5px solid var(--bd-warning);border-radius:var(--r-md);font-size:11px;color:var(--tx-warning);line-height:1.6}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#0A2A5C;color:#fff;font-size:12px;padding:6px 14px;border-radius:var(--r-md);opacity:0;transition:opacity .22s;pointer-events:none;z-index:9999;white-space:nowrap}
+.toast.show{opacity:1}
+@media print{.mode-tabs,.action-row,.step-bar,.path-history,.disclaimer{display:none!important}body{background:#fff;padding:0}.container{max-width:100%}.split-layout{grid-template-columns:1fr!important}}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="w">
+  <div class="app-title">행정 판단 네비게이션 시스템</div>
+  <div class="app-sub">소방행정 실무 의사결정 지원 도구 — 소방시설법 시행령 / 다중이용업소법 / 화재예방법 v1.0</div>
+  <div class="mode-tabs">
+    <button class="mode-tab on" onclick="setMode('완비')"><span class="tdot t1"></span>완비증명 검토</button>
+    <button class="mode-tab" onclick="setMode('등급')"><span class="tdot t2"></span>안전관리 등급</button>
+    <button class="mode-tab" onclick="setMode('면제')"><span class="tdot t3"></span>시설 설치 면제</button>
+  </div>
+  <div class="tree-info" id="tree-info"></div>
+  <div class="step-bar" id="step-bar"></div>
+  <div id="main-area">
+    <div class="split-layout" id="split-layout">
+      <div class="q-panel" id="q-panel">
+        <div id="path-history" class="path-history"></div>
+        <div id="q-content"></div>
+      </div>
+      <div class="law-panel" id="law-panel">
+        <div class="law-panel-label"><span>📋</span> 적용 법령·지침</div>
+        <div id="law-content"><div class="law-empty">판단 항목을 선택하면 관련 법령이 표시됩니다.</div></div>
+      </div>
+    </div>
+    <div id="conclude-area"></div>
+    <div id="report-area"></div>
+    <div class="action-row" id="action-row" style="display:none">
+      <button class="act-btn ab-reset" onclick="resetTree()">↩ 처음으로</button>
+      <button class="act-btn ab-copy" onclick="copyReport()">복사</button>
+      <button class="act-btn ab-print" onclick="window.print()">🖨 출력</button>
+    </div>
+  </div>
+  <div class="disclaimer">⚠ 본 시스템은 소방 행정 실무 담당자의 판단을 지원하는 <strong>보조 도구</strong>입니다. 최종 법적 판단 및 처분 책임은 처분권자(공무원)에게 있으며, 관할 소방서 또는 소방본부에서 반드시 확인하시기 바랍니다.</div>
+</div>
+</div>
+<div class="toast" id="toast">클립보드에 복사되었습니다</div>
+<script>
+const STEPS = {
+  완비:['업종 분류','조건 확인','결론'],
+  등급:['기본정보 입력','조건 분석','결론'],
+  면제:['대상 시설 선택','조건 확인','결론']
+};
+const TREE_INFO = {
+  완비:{icon:'🔍',title:'다중이용업소 완비증명 발급 검토',desc:'간이스프링클러 설치 의무 여부를 단계별로 판단합니다',basis:'다중이용업소법 시행령 별표 1의2 / 소방시설법 시행령 별표 4'},
+  등급:{icon:'🏷️',title:'소방안전관리 등급 판정',desc:'건축물의 소방안전관리 대상 등급을 단계별로 판정합니다',basis:'화재예방법 제24조 / 시행령 제25조'},
+  면제:{icon:'📋',title:'소방시설 설치 면제 검토',desc:'별표 5에 따른 소방시설 설치 면제 가능 여부를 확인합니다',basis:'소방시설법 시행령 별표 5'}
+};
+const TREES = {
+  완비:{
+    start:'q_type',
+    nodes:{
+      q_type:{step:0,title:'업종 분류',q:'해당 영업장의 업종을 선택하세요.',
+        basis:'다중이용업소법 시행령 제2조',
+        basisText:'다중이용업의 종류 (시행령 제2조):\n• 식품접객업 (음식점·제과점 등)\n• 단란주점영업·유흥주점영업\n• 영화상영관·비디오물감상실업\n• 학원 (수용인원 기준)\n• 노래연습장업\n• 고시원업\n• 산후조리원\n• PC방 등\n\n이 중 간이스프링클러 의무 대상 업종은\n별표 1의2에서 별도 규정합니다.',
+        type:'choice',
+        options:[
+          {label:'유흥주점 / 단란주점',next:'c_always',icon:'🍺'},
+          {label:'음식점 / PC방 / 노래연습장',next:'q_floor_general',icon:'🍽️'},
+          {label:'학원',next:'q_occ',icon:'📚'},
+          {label:'고시원',next:'q_floor_goshi',icon:'🏠'},
+          {label:'산후조리원',next:'q_area_nursing',icon:'🏥'}
+        ]},
+      q_floor_general:{step:1,title:'소재 층수 확인',q:'영업장이 위치한 층수를 선택하세요.',
+        basis:'다중이용업소법 시행령 별표 1의2 제1호 가목 2)',
+        basisText:'별표 1의2 제1호 가목 2) 간이스프링클러:\n\n가) 지하층에 설치된 영업장\n  → 면적·업종 불문 설치 의무\n\n나) 지상 1층 또는 피난층\n  → 단서: 피난층 소재 시 설치 대상 제외\n\n다) 지상 2층 이상\n  → 간이스프링클러 설치 의무\n\n※ 스프링클러설비 설치 대상(6층↑)인 경우\n  간이스프링클러 면제 (별표 5 제1호 라목)',
+        type:'choice',
+        options:[
+          {label:'지하층 (지하 1층 이하)',next:'c_req_underground',icon:'⬇️'},
+          {label:'지상 1층 / 피난층',next:'c_exempt_g1',icon:'🚪'},
+          {label:'지상 2층 이상',next:'q_sp_check',icon:'⬆️'}
+        ]},
+      q_sp_check:{step:1,title:'스프링클러 설치 대상 확인',q:'건물 전체가 스프링클러설비 설치 대상 (6층 이상)입니까?',
+        basis:'소방시설법 시행령 별표 5 제1호 라목',
+        basisText:'별표 5 제1호 라목:\n스프링클러설비를 설치해야 하는\n특정소방대상물에는 간이스프링클러설비를\n설치하지 아니할 수 있다.\n\n→ 스프링클러설비 설치 기준 (별표 4 라목):\n  건물 전체 층수 6층 이상인 경우\n  스프링클러 의무 → 간이스프링클러 면제',
+        type:'choice',
+        options:[
+          {label:'예 (6층 이상 — 스프링클러 설치 대상)',next:'c_exempt_sp',icon:'✅'},
+          {label:'아니오 (5층 이하)',next:'c_req_above',icon:'❌'}
+        ]},
+      q_occ:{step:1,title:'수용인원 확인',q:'해당 학원의 수용인원 (별표 7 기준 산정값)을 입력하세요.',
+        basis:'다중이용업소법 시행령 별표 1의2 제1호 가목',
+        basisText:'학원 간이스프링클러 기준 (별표 1의2):\n\n• 수용인원 300인 이상\n  → 설치 의무\n\n• 수용인원 100인 이상 ~ 300인 미만\n  + 숙박시설 또는 타 용도 병행\n  → 설치 의무\n\n• 수용인원 100인 미만\n  → 해당 없음\n\n※ 수용인원 산정: 시행령 별표 7\n  강의실·교무실: 1.9㎡/인\n  강당 등: 4.6㎡/인\n  기타: 3.0㎡/인',
+        type:'number',field:'occ',unit:'명',placeholder:'예: 250',
+        hint:'별표 7에 따라 산정된 수용인원을 입력하세요.',
+        next_fn:'occ_branch'},
+      q_lodging:{step:1,title:'숙박·타용도 병행 여부',q:'해당 학원이 숙박시설 또는 다른 용도를 병행 운영합니까?',
+        basis:'다중이용업소법 시행령 별표 1의2 제1호 가목',
+        basisText:'100인 이상 ~ 300인 미만 학원의 경우:\n\n숙박시설 병행 시 → 설치 의무\n(기숙사, 숙박동 운영 등)\n\n타 용도 병행 시 → 설치 의무\n(다른 다중이용업과 복합 운영)\n\n단독 운영 시 → 해당 없음',
+        type:'choice',
+        options:[
+          {label:'예 (숙박 또는 타용도 병행)',next:'c_req_academy_lodging',icon:'✅'},
+          {label:'아니오 (단독 운영)',next:'c_no_academy',icon:'❌'}
+        ]},
+      q_floor_goshi:{step:1,title:'소재 층수 확인 (고시원)',q:'고시원이 위치한 층수를 선택하세요.',
+        basis:'다중이용업소법 시행령 별표 1의2 제1호 가목 2) 나) 단서',
+        basisText:'고시원업 간이스프링클러 기준:\n\n별표 1의2 제1호 가목 2) 나):\n지상 1층 또는 피난층에 설치된 경우\n→ 설치 대상에서 제외 (단서 조항)\n\n그 외 (지상 2층 이상, 지하층):\n→ 간이스프링클러 설치 의무\n\n※ 건물 전체가 스프링클러 대상이면 면제\n\n추가 의무: 창문 설치 의무\n(별표 1의2 제5호 다목)',
+        type:'choice',
+        options:[
+          {label:'지상 1층 / 피난층',next:'c_exempt_goshi',icon:'🚪'},
+          {label:'지하층',next:'c_req_underground_goshi',icon:'⬇️'},
+          {label:'지상 2층 이상',next:'c_req_goshi',icon:'⬆️'}
+        ]},
+      q_area_nursing:{step:1,title:'영업장 면적 확인 (산후조리원)',q:'산후조리원 영업장의 바닥면적을 입력하세요.',
+        basis:'소방시설법 시행령 별표 4 제1호 라목 5) / 마목',
+        basisText:'산후조리원 소방시설 기준\n(층수 무관 적용):\n\n바닥면적 600㎡ 이상:\n→ 스프링클러설비 설치 의무 (라목 5))\n   간이스프링클러 면제\n\n바닥면적 600㎡ 미만:\n→ 간이스프링클러 설치 의무 (마목)\n\n※ 산후조리원은 지상 1층(피난층)이어도\n  층수 예외 없이 적용됩니다.',
+        type:'number',field:'area_nursing',unit:'㎡',placeholder:'예: 450',
+        hint:'영업장으로 사용하는 부분의 바닥면적 합계를 입력하세요.',
+        next_fn:'nursing_branch'},
+      c_always:{type:'conclusion',result:'required',title:'간이스프링클러 설치 의무',icon:'🚨',
+        reason:'유흥주점·단란주점은 업종 특성상 면적·층수·수용인원에 무관하게 간이스프링클러 설치 의무 대상입니다.',
+        facilities:['간이스프링클러설비','비상구 (2개소 이상)','피난유도선','영상음향차단장치 (해당 시)','구획된 실별 휴대용 비상조명등'],
+        basis:'다중이용업소법 시행령 별표 1의2 제1호 가목 1), 제5호',
+        basisText:'별표 1의2 제1호 가목 1):\n유흥주점·단란주점 → 무조건 의무'},
+      c_req_underground:{type:'conclusion',result:'required',title:'간이스프링클러 설치 의무 (지하층)',icon:'🚨',
+        reason:'지하층에 소재한 다중이용업소는 업종·면적에 무관하게 간이스프링클러 설치 의무 대상입니다.',
+        facilities:['간이스프링클러설비','비상구','피난유도선','휴대용 비상조명등'],
+        basis:'다중이용업소법 시행령 별표 1의2 제1호 가목 2) 가)',
+        basisText:'별표 1의2 제1호 가목 2) 가):\n지하층 소재 → 면적·업종 불문 설치 의무'},
+      c_exempt_g1:{type:'conclusion',result:'exempt',title:'간이스프링클러 설치 대상 제외',icon:'✅',
+        reason:'지상 1층(피난층)에 소재한 영업장은 간이스프링클러 설치 대상에서 제외됩니다.',
+        facilities:[],
+        basis:'다중이용업소법 시행령 별표 1의2 제1호 가목 2) 나) 단서',
+        basisText:'별표 1의2 제1호 가목 2) 나) 단서:\n지상 1층 또는 피난층 소재 시 제외'},
+      c_req_above:{type:'conclusion',result:'required',title:'간이스프링클러 설치 의무 (지상 2층 이상)',icon:'🚨',
+        reason:'지상 1층을 제외한 지상층에 소재한 다중이용업소는 간이스프링클러 설치 의무 대상입니다.',
+        facilities:['간이스프링클러설비','비상구','피난유도선','휴대용 비상조명등'],
+        basis:'다중이용업소법 시행령 별표 1의2 제1호 가목 2) 가)',
+        basisText:'별표 1의2 제1호 가목 2) 가):\n지상 1층 제외 전층 소재 → 설치 의무'},
+      c_exempt_sp:{type:'conclusion',result:'exempt',title:'스프링클러설비 설치 대상 — 간이스프링클러 면제',icon:'✅',
+        reason:'건물 전체가 스프링클러설비 설치 대상(6층 이상)이므로 간이스프링클러 설치를 면제합니다. 단, 스프링클러설비는 반드시 설치되어야 합니다.',
+        facilities:['스프링클러설비 (별표 4 라목 기준)','비상구','피난유도선'],
+        basis:'소방시설법 시행령 별표 5 제1호 라목',
+        basisText:'별표 5 제1호 라목:\n스프링클러설비 설치 대상\n→ 간이스프링클러 면제'},
+      c_req_academy_lodging:{type:'conclusion',result:'required',title:'간이스프링클러 설치 의무 (학원 — 숙박 병행)',icon:'🚨',
+        reason:'수용인원 100인 이상 학원이 숙박시설 또는 타 용도를 병행하는 경우 간이스프링클러 설치 의무 대상입니다.',
+        facilities:['간이스프링클러설비','비상구','피난유도선'],
+        basis:'다중이용업소법 시행령 별표 1의2 제1호 가목',
+        basisText:'100인 이상 + 숙박·타용도 병행\n→ 간이스프링클러 설치 의무'},
+      c_no_academy:{type:'conclusion',result:'no',title:'간이스프링클러 설치 대상 아님',icon:'ℹ️',
+        reason:'수용인원 100~299명 학원으로 숙박·타용도 병행이 없는 경우 간이스프링클러 설치 의무 대상에 해당하지 않습니다.',
+        facilities:[],
+        basis:'다중이용업소법 시행령 별표 1의2 제1호 가목',
+        basisText:'100~299명 + 단독 운영\n→ 해당 없음'},
+      c_no_occ:{type:'conclusion',result:'no',title:'간이스프링클러 설치 대상 아님',icon:'ℹ️',
+        reason:'수용인원 100명 미만의 학원은 간이스프링클러 설치 의무 대상에 해당하지 않습니다.',
+        facilities:[],
+        basis:'다중이용업소법 시행령 별표 1의2 제1호 가목',
+        basisText:'100명 미만 → 해당 없음'},
+      c_req_occ_300:{type:'conclusion',result:'required',title:'간이스프링클러 설치 의무 (학원 — 300인 이상)',icon:'🚨',
+        reason:'수용인원 300인 이상의 학원은 간이스프링클러 설치 의무 대상입니다.',
+        facilities:['간이스프링클러설비','비상구','피난유도선'],
+        basis:'다중이용업소법 시행령 별표 1의2 제1호 가목',
+        basisText:'300인 이상 → 무조건 설치 의무'},
+      c_exempt_goshi:{type:'conclusion',result:'exempt',title:'간이스프링클러 설치 대상 제외 (고시원)',icon:'✅',
+        reason:'지상 1층(피난층)에 소재한 고시원은 간이스프링클러 설치 대상에서 제외됩니다.',
+        facilities:[],
+        basis:'다중이용업소법 시행령 별표 1의2 제1호 가목 2) 나) 단서',
+        basisText:'피난층 소재 고시원 → 설치 제외 (단서 조항)'},
+      c_req_goshi:{type:'conclusion',result:'required',title:'간이스프링클러 설치 의무 (고시원 — 지상 2층↑)',icon:'🚨',
+        reason:'지상 2층 이상에 소재한 고시원은 간이스프링클러 설치 의무 대상입니다.',
+        facilities:['간이스프링클러설비','비상구','피난유도선','창문 (고시원업 의무 — 별표 1의2 제5호 다목)'],
+        basis:'다중이용업소법 시행령 별표 1의2 제1호 가목 2) 나)',
+        basisText:'고시원 지상 2층 이상 → 설치 의무'},
+      c_req_underground_goshi:{type:'conclusion',result:'required',title:'간이스프링클러 설치 의무 (고시원 — 지하층)',icon:'🚨',
+        reason:'지하층에 소재한 고시원은 간이스프링클러 설치 의무 대상입니다.',
+        facilities:['간이스프링클러설비','비상구','피난유도선','창문 (고시원업 의무)'],
+        basis:'다중이용업소법 시행령 별표 1의2 제1호 가목 2) 가)',
+        basisText:'지하층 소재 고시원 → 면적 불문 설치 의무'},
+      c_nursing_sp:{type:'conclusion',result:'required',title:'스프링클러설비 설치 의무 (산후조리원 600㎡↑)',icon:'🚨',
+        reason:'산후조리원 바닥면적이 600㎡ 이상이므로 스프링클러설비 설치 의무 대상입니다 (층수 무관).',
+        facilities:['스프링클러설비 (라목 5) 기준)','비상구','피난유도선','자동화재탐지설비'],
+        basis:'소방시설법 시행령 별표 4 제1호 라목 5)',
+        basisText:'산후조리원 바닥면적 600㎡ 이상\n→ 스프링클러설비 의무 (층수 무관)'},
+      c_nursing_ganj:{type:'conclusion',result:'required',title:'간이스프링클러 설치 의무 (산후조리원 600㎡ 미만)',icon:'🚨',
+        reason:'산후조리원 바닥면적이 600㎡ 미만이므로 간이스프링클러 설치 의무 대상입니다 (층수 무관).',
+        facilities:['간이스프링클러설비','비상구','피난유도선'],
+        basis:'소방시설법 시행령 별표 4 제1호 마목',
+        basisText:'산후조리원 바닥면적 600㎡ 미만\n→ 간이스프링클러 의무 (층수 무관)'}
+    }
+  },
+  등급:{
+    start:'q_fl',
+    nodes:{
+      q_fl:{step:0,title:'지상 층수 입력',q:'건축물의 지상 층수를 입력하세요.',
+        basis:'화재예방법 제24조 / 시행령 제25조',
+        basisText:'소방안전관리 1급 대상물 기준:\n\n• 30층 이상 (지하층 제외)\n• 높이 120m 이상\n• 연면적 15,000㎡ 이상\n\n2급 대상물:\n• 스프링클러 또는 옥내소화전 설치 대상\n\n3급 대상물:\n• 자동화재탐지설비 설치 대상\n\n30층 이상이면 즉시 1급 판정',
+        type:'number',field:'fl',unit:'층',placeholder:'예: 12',
+        hint:'지하층은 제외한 지상 층수를 입력하세요.',
+        next_fn:'fl_branch'},
+      q_ht:{step:0,title:'건물 높이 입력',q:'건축물 높이를 입력하세요. 모르면 0을 입력하세요.',
+        basis:'화재예방법 시행령 제25조',
+        basisText:'1급 높이 기준:\n\n120m 이상: 1급 소방안전관리대상물\n200m 이상: 초고층 건축물\n(초고층재난관리법 특례 적용)\n\n높이 측정: 지면에서 최고층\n바닥까지의 높이',
+        type:'number',field:'ht',unit:'m',placeholder:'예: 75',
+        hint:'지면에서 최고층 바닥까지의 높이. 모르면 0을 입력하세요.',
+        next_fn:'ht_branch'},
+      q_ta:{step:1,title:'연면적 입력',q:'건축물 전체 연면적을 입력하세요.',
+        basis:'화재예방법 시행령 제25조',
+        basisText:'1급 연면적 기준:\n\n15,000㎡ 이상: 1급 소방안전관리대상물\n\n2급 기준 (스프링클러 설치 대상):\n별표 4 라목: 6층 이상 또는\n특정 용도·규모\n\n3급 기준 (자탐 설치 대상):\n별표 4 다목: 600㎡ 이상 등',
+        type:'number',field:'ta',unit:'㎡',placeholder:'예: 8500',
+        hint:'지하층 포함 건물 전체 연면적을 입력하세요.',
+        next_fn:'ta_branch'},
+      q_sp:{step:2,title:'소화설비 설치 여부',q:'스프링클러설비 또는 옥내소화전설비가 설치되어 있거나 설치 대상입니까?',
+        basis:'화재예방법 시행령 제25조 제2항',
+        basisText:'2급 소방안전관리대상물 기준:\n\n다음 설비 중 하나 이상 설치 대상:\n• 스프링클러설비\n• 간이스프링클러설비\n• 물분무등소화설비\n• 옥내소화전설비\n\n→ 2급 소방안전관리자 선임 의무',
+        type:'choice',
+        options:[
+          {label:'예 (스프링클러 또는 옥내소화전 설치 대상)',next:'c_grade2',icon:'✅'},
+          {label:'아니오',next:'q_fa',icon:'❌'}
+        ]},
+      q_fa:{step:2,title:'자동화재탐지설비 여부',q:'자동화재탐지설비가 설치되어 있거나 설치 대상입니까?',
+        basis:'화재예방법 시행령 제25조 제3항',
+        basisText:'3급 소방안전관리대상물 기준:\n\n다음 설비 설치 대상:\n• 자동화재탐지설비\n• 간이스프링클러설비\n• 물분무등소화설비\n\n→ 3급 소방안전관리자 선임 의무',
+        type:'choice',
+        options:[
+          {label:'예 (자동화재탐지설비 설치 대상)',next:'c_grade3',icon:'✅'},
+          {label:'아니오',next:'c_grade_other',icon:'❌'}
+        ]},
+      c_grade1:{type:'conclusion',result:'required',title:'1급 소방안전관리대상물',icon:'🏷️',
+        reason:'',
+        facilities:['1급 소방안전관리자 선임 의무','소방계획서 작성 및 제출','자체점검 (작동점검 + 종합점검 연 1회 이상)','소방훈련 연 2회 이상'],
+        basis:'화재예방법 제24조 / 시행령 제25조',
+        basisText:'1급 소방안전관리대상물:\n소방안전관리자 자격증 소지자 선임\n소방계획서 작성·이행 의무'},
+      c_grade2:{type:'conclusion',result:'required',title:'2급 소방안전관리대상물',icon:'🏷️',
+        reason:'스프링클러 또는 옥내소화전 설치 대상 건축물로 2급 소방안전관리대상물에 해당합니다.',
+        facilities:['2급 소방안전관리자 선임 의무','소방계획서 작성','자체점검 (작동점검 연 1회 이상)','소방훈련 연 1회 이상'],
+        basis:'화재예방법 제24조 / 시행령 제25조',
+        basisText:'2급 소방안전관리대상물:\n스프링클러·옥내소화전 설치 대상\n→ 2급 자격자 선임'},
+      c_grade3:{type:'conclusion',result:'required',title:'3급 소방안전관리대상물',icon:'🏷️',
+        reason:'자동화재탐지설비 설치 대상 건축물로 3급 소방안전관리대상물에 해당합니다.',
+        facilities:['3급 소방안전관리자 선임 의무','소방계획서 작성','자체점검 (작동점검 연 1회 이상)'],
+        basis:'화재예방법 제24조 / 시행령 제25조',
+        basisText:'3급 소방안전관리대상물:\n자동화재탐지설비 설치 대상\n→ 3급 자격자 선임'},
+      c_grade_other:{type:'conclusion',result:'no',title:'소방안전관리 등급 추가 검토 필요',icon:'ℹ️',
+        reason:'입력된 정보만으로는 등급 판정이 어렵습니다. 관할 소방서에 확인하거나 소방시설 설치기준 검색기(정밀 진단)를 활용하세요.',
+        facilities:[],
+        basis:'화재예방법 제24조',
+        basisText:'소방안전관리대상물 해당 여부\n관할 소방서 또는 정밀 진단 활용 권장'}
+    }
+  },
+  면제:{
+    start:'q_target',
+    nodes:{
+      q_target:{step:0,title:'면제 대상 시설 선택',q:'설치 면제 여부를 확인하려는 소방시설을 선택하세요.',
+        basis:'소방시설법 시행령 별표 5',
+        basisText:'소방시설법 시행령 별표 5:\n설치 면제 기준\n\n면제의 원칙:\n대체 시설이 설치되어 동등 이상의\n성능을 발휘하는 경우 설치를 면제.\n\n주요 면제 대상:\n• 간이스프링클러 → 스프링클러 설치 시\n• 비상경보설비 → 자탐·화재알림 설치 시\n• 단독경보형감지기 → 자탐 설치 시\n• 연결살수설비 → 스프링클러 설치 시\n• 화재알림설비 → 자탐 설치 시',
+        type:'choice',
+        options:[
+          {label:'간이스프링클러설비',next:'q_ganj_sp',icon:'💧'},
+          {label:'비상경보설비',next:'q_bsb_fa',icon:'🔔'},
+          {label:'단독경보형감지기',next:'q_std_fa',icon:'📡'},
+          {label:'연결살수설비',next:'q_link_sp',icon:'🚿'},
+          {label:'화재알림설비',next:'q_alarm_fa',icon:'📢'}
+        ]},
+      q_ganj_sp:{step:1,title:'스프링클러 설치 여부',q:'스프링클러설비가 설치되어 있거나 설치 대상입니까?',
+        basis:'소방시설법 시행령 별표 5 제1호 라목',
+        basisText:'별표 5 제1호 라목:\n\n스프링클러설비를 설치해야 하는 경우\n→ 간이스프링클러설비 설치 면제\n\n※ 면제 조건: 스프링클러설비가\n  "설치 대상"이어야 함\n  (설치 의무 발생 시 면제 적용)',
+        type:'choice',
+        options:[
+          {label:'예 (스프링클러 설치 대상)',next:'c_ganj_exempt',icon:'✅'},
+          {label:'아니오',next:'c_ganj_no_exempt',icon:'❌'}
+        ]},
+      q_bsb_fa:{step:1,title:'자동화재탐지설비 여부',q:'자동화재탐지설비 또는 화재알림설비가 설치되어 있거나 설치 대상입니까?',
+        basis:'소방시설법 시행령 별표 5 제8호',
+        basisText:'별표 5 제8호:\n\n자동화재탐지설비 설치 대상\n→ 비상경보설비 설치 면제\n\n화재알림설비 설치 대상\n→ 비상경보설비 설치 면제\n\n(둘 중 하나라도 해당이면 면제 적용)',
+        type:'choice',
+        options:[
+          {label:'예 (자탐 또는 화재알림설비 설치 대상)',next:'c_bsb_exempt',icon:'✅'},
+          {label:'아니오',next:'c_bsb_no_exempt',icon:'❌'}
+        ]},
+      q_std_fa:{step:1,title:'자동화재탐지설비 여부',q:'자동화재탐지설비 또는 화재알림설비가 설치되어 있거나 설치 대상입니까?',
+        basis:'소방시설법 시행령 별표 5 제8호 및 제11호',
+        basisText:'별표 5 제8호 및 제11호:\n\n자동화재탐지설비 설치 대상\n→ 단독경보형감지기 면제\n\n화재알림설비 설치 대상\n→ 단독경보형감지기 면제',
+        type:'choice',
+        options:[
+          {label:'예 (자탐 또는 화재알림설비 설치 대상)',next:'c_std_exempt',icon:'✅'},
+          {label:'아니오',next:'c_std_no_exempt',icon:'❌'}
+        ]},
+      q_link_sp:{step:1,title:'스프링클러 설치 여부',q:'스프링클러설비가 설치되어 있거나 설치 대상입니까?',
+        basis:'소방시설법 시행령 별표 5 제5호 다목',
+        basisText:'별표 5 제5호 다목:\n\n스프링클러설비 설치 대상\n→ 연결살수설비 설치 면제\n\n(스프링클러설비 설치 의무 발생 시\n 연결살수설비 면제 적용)',
+        type:'choice',
+        options:[
+          {label:'예 (스프링클러 설치 대상)',next:'c_link_exempt',icon:'✅'},
+          {label:'아니오',next:'c_link_no_exempt',icon:'❌'}
+        ]},
+      q_alarm_fa:{step:1,title:'자동화재탐지설비 여부',q:'자동화재탐지설비가 설치되어 있거나 설치 대상입니까?',
+        basis:'소방시설법 시행령 별표 5 제11호',
+        basisText:'별표 5 제11호:\n\n자동화재탐지설비 설치 대상\n→ 화재알림설비 설치 면제',
+        type:'choice',
+        options:[
+          {label:'예 (자탐 설치 대상)',next:'c_alarm_exempt',icon:'✅'},
+          {label:'아니오',next:'c_alarm_no_exempt',icon:'❌'}
+        ]},
+      c_ganj_exempt:{type:'conclusion',result:'exempt',title:'간이스프링클러 설치 면제',icon:'✅',reason:'스프링클러설비 설치 대상이므로 간이스프링클러설비 설치를 면제합니다.',facilities:['스프링클러설비 (대체 설치 의무)'],basis:'소방시설법 시행령 별표 5 제1호 라목',basisText:'별표 5 제1호 라목: 스프링클러 설치 대상 → 간이SP 면제'},
+      c_ganj_no_exempt:{type:'conclusion',result:'no',title:'설치 면제 불가',icon:'❌',reason:'스프링클러설비 설치 대상이 아닌 경우 간이스프링클러 면제 기준에 해당하지 않습니다.',facilities:[],basis:'소방시설법 시행령 별표 5 제1호 라목',basisText:'면제 기준 미해당 → 설치 의무 유지'},
+      c_bsb_exempt:{type:'conclusion',result:'exempt',title:'비상경보설비 설치 면제',icon:'✅',reason:'자동화재탐지설비 또는 화재알림설비 설치 대상이므로 비상경보설비 설치를 면제합니다.',facilities:['자동화재탐지설비 (대체 설치 의무)'],basis:'소방시설법 시행령 별표 5 제8호',basisText:'별표 5 제8호: 자탐·화재알림 설치 대상 → 비상경보 면제'},
+      c_bsb_no_exempt:{type:'conclusion',result:'no',title:'설치 면제 불가',icon:'❌',reason:'자동화재탐지설비 또는 화재알림설비 설치 대상이 아닌 경우 비상경보설비 면제 기준에 해당하지 않습니다.',facilities:[],basis:'소방시설법 시행령 별표 5 제8호',basisText:'면제 기준 미해당 → 설치 의무 유지'},
+      c_std_exempt:{type:'conclusion',result:'exempt',title:'단독경보형감지기 설치 면제',icon:'✅',reason:'자동화재탐지설비 설치 대상이므로 단독경보형감지기 설치를 면제합니다.',facilities:['자동화재탐지설비 (대체 설치 의무)'],basis:'소방시설법 시행령 별표 5 제8호',basisText:'별표 5 제8호: 자탐 설치 대상 → 단독경보형감지기 면제'},
+      c_std_no_exempt:{type:'conclusion',result:'no',title:'설치 면제 불가',icon:'❌',reason:'자동화재탐지설비 설치 대상이 아닌 경우 단독경보형감지기 면제 기준에 해당하지 않습니다.',facilities:[],basis:'소방시설법 시행령 별표 5',basisText:'면제 기준 미해당 → 설치 의무 유지'},
+      c_link_exempt:{type:'conclusion',result:'exempt',title:'연결살수설비 설치 면제',icon:'✅',reason:'스프링클러설비 설치 대상이므로 연결살수설비 설치를 면제합니다.',facilities:['스프링클러설비 (대체 설치 의무)'],basis:'소방시설법 시행령 별표 5 제5호 다목',basisText:'별표 5 제5호 다목: 스프링클러 설치 대상 → 연결살수 면제'},
+      c_link_no_exempt:{type:'conclusion',result:'no',title:'설치 면제 불가',icon:'❌',reason:'스프링클러설비 설치 대상이 아닌 경우 연결살수설비 면제 기준에 해당하지 않습니다.',facilities:[],basis:'소방시설법 시행령 별표 5',basisText:'면제 기준 미해당 → 설치 의무 유지'},
+      c_alarm_exempt:{type:'conclusion',result:'exempt',title:'화재알림설비 설치 면제',icon:'✅',reason:'자동화재탐지설비 설치 대상이므로 화재알림설비 설치를 면제합니다.',facilities:['자동화재탐지설비 (대체 설치 의무)'],basis:'소방시설법 시행령 별표 5 제11호',basisText:'별표 5 제11호: 자탐 설치 대상 → 화재알림 면제'},
+      c_alarm_no_exempt:{type:'conclusion',result:'no',title:'설치 면제 불가',icon:'❌',reason:'자동화재탐지설비 설치 대상이 아닌 경우 화재알림설비 면제 기준에 해당하지 않습니다.',facilities:[],basis:'소방시설법 시행령 별표 5',basisText:'면제 기준 미해당 → 설치 의무 유지'}
+    }
+  }
+};
+
+let currentMode='완비', currentNodeId='', pathHistory=[], userData={};
+
+function setMode(m){
+  currentMode=m;
+  document.querySelectorAll('.mode-tab').forEach((t,i)=>{
+    t.className=['완비','등급','면제'][i]===m?'mode-tab on':'mode-tab';
+  });
+  resetTree();
+}
+
+function resetTree(){
+  userData={};pathHistory=[];
+  currentNodeId=TREES[currentMode].start;
+  renderTreeInfo();renderStepBar(0);renderNode(currentNodeId);
+  document.getElementById('conclude-area').innerHTML='';
+  document.getElementById('report-area').innerHTML='';
+  document.getElementById('action-row').style.display='none';
+  document.getElementById('split-layout').style.display='grid';
+}
+
+function renderTreeInfo(){
+  const info=TREE_INFO[currentMode];
+  document.getElementById('tree-info').innerHTML=
+    '<div class="tree-info-icon">'+info.icon+'</div>'+
+    '<div><div class="tree-info-title">'+info.title+'</div>'+
+    '<div class="tree-info-desc">'+info.desc+'</div>'+
+    '<div class="tree-info-basis">'+info.basis+'</div></div>';
+}
+
+function renderStepBar(active){
+  const steps=STEPS[currentMode];
+  document.getElementById('step-bar').innerHTML=steps.map((s,i)=>{
+    const done=i<active,act=i===active;
+    const dc=done?'step-dot done':act?'step-dot active':'step-dot';
+    const ic=act?'step-item active':'step-item';
+    return '<div class="'+ic+'"><div class="'+dc+'">'+(done?'✓':(i+1))+'</div><span class="step-label">'+s+'</span></div>';
+  }).join('');
+}
+
+function renderPathHistory(){
+  const el=document.getElementById('path-history');
+  if(!pathHistory.length){el.innerHTML='';return;}
+  el.innerHTML='<span class="ph-label">경로:</span>'+
+    pathHistory.map(p=>'<span class="ph-chip">'+p.label+'</span>').join('<span style="color:var(--tx-s);font-size:10px;padding:0 2px">›</span>');
+}
+
+function renderNode(nodeId){
+  const node=TREES[currentMode].nodes[nodeId];
+  if(!node)return;
+  if(node.type==='conclusion'){renderConclusion(node,nodeId);return;}
+  renderStepBar(node.step||0);renderPathHistory();
+  let q='<div class="q-step-label">'+node.title+'</div><div class="q-text">'+node.q+'</div>';
+  if(node.type==='choice'){
+    q+='<div class="choice-list">';
+    node.options.forEach((opt,i)=>{
+      q+='<button class="choice-btn" onclick="chooseOption('+i+')">'+
+        '<span class="choice-icon">'+(opt.icon||'▸')+'</span>'+
+        '<span class="choice-label">'+opt.label+'</span>'+
+        '<span class="choice-arrow">›</span></button>';
+    });
+    q+='</div>';
+  } else if(node.type==='number'){
+    q+='<div class="num-row">'+
+      '<input type="number" id="num-input" placeholder="'+node.placeholder+'" min="0" step="1" onkeydown="if(event.key===\'Enter\')confirmNum()">'+
+      '<span class="num-unit">'+(node.unit||'')+'</span>'+
+      '<button class="btn-confirm" onclick="confirmNum()">확인 →</button></div>';
+    if(node.hint)q+='<div class="num-hint">'+node.hint+'</div>';
+  }
+  document.getElementById('q-content').innerHTML=q;
+  document.getElementById('law-content').innerHTML=
+    '<div class="law-basis">'+(node.basis||'')+'</div>'+
+    '<div class="law-text">'+(node.basisText||'')+'</div>';
+  currentNodeId=nodeId;
+  if(node.type==='number')setTimeout(()=>{const el=document.getElementById('num-input');if(el)el.focus();},50);
+}
+
+function chooseOption(idx){
+  const node=TREES[currentMode].nodes[currentNodeId];
+  const opt=node.options[idx];
+  pathHistory.push({nodeId:currentNodeId,answer:idx,label:opt.label});
+  userData[node.field||currentNodeId]=idx;
+  renderNode(opt.next);
+}
+
+function confirmNum(){
+  const val=parseFloat(document.getElementById('num-input').value);
+  const node=TREES[currentMode].nodes[currentNodeId];
+  if(isNaN(val)||val<0){alert('올바른 값을 입력하세요.');return;}
+  userData[node.field]=val;
+  pathHistory.push({nodeId:currentNodeId,answer:val,label:val+(node.unit||'')});
+  let next='';
+  if(node.next_fn==='occ_branch'){
+    if(val>=300)next='c_req_occ_300';
+    else if(val>=100)next='q_lodging';
+    else next='c_no_occ';
+  } else if(node.next_fn==='nursing_branch'){
+    next=val>=600?'c_nursing_sp':'c_nursing_ganj';
+  } else if(node.next_fn==='fl_branch'){
+    if(val>=30){
+      const n={...TREES['등급'].nodes['c_grade1'],reason:'지상 '+val+'층으로 30층 이상에 해당하여 1급 소방안전관리대상물입니다.'};
+      renderConclusion(n,'c_grade1');return;
+    }
+    next='q_ht';
+  } else if(node.next_fn==='ht_branch'){
+    if(val>=120){
+      const n={...TREES['등급'].nodes['c_grade1'],reason:'건물 높이 '+val+'m로 120m 이상에 해당하여 1급 소방안전관리대상물입니다.'};
+      renderConclusion(n,'c_grade1');return;
+    }
+    next='q_ta';
+  } else if(node.next_fn==='ta_branch'){
+    if(val>=15000){
+      const n={...TREES['등급'].nodes['c_grade1'],reason:'연면적 '+val.toLocaleString()+'㎡로 15,000㎡ 이상에 해당하여 1급 소방안전관리대상물입니다.'};
+      renderConclusion(n,'c_grade1');return;
+    }
+    next='q_sp';
+  }
+  if(next)renderNode(next);
+}
+
+function renderConclusion(node,nodeId){
+  const steps=STEPS[currentMode];
+  renderStepBar(steps.length-1);
+  renderPathHistory();
+  const cls=node.result==='required'?'req':node.result==='exempt'?'exempt':'no';
+  const icon=node.icon||(node.result==='required'?'🚨':node.result==='exempt'?'✅':'ℹ️');
+  let facHtml='';
+  if(node.facilities&&node.facilities.length){
+    const fLabel=node.result==='required'?'설치 의무 시설':node.result==='exempt'?'대체 설치 의무 시설':'';
+    if(fLabel){
+      facHtml='<div class="facility-label">'+fLabel+'</div><div class="facility-list">'+
+        node.facilities.map(f=>'<div class="facility-item"><div class="facility-dot"></div><span class="facility-name">'+f+'</span></div>').join('')+
+        '</div>';
+    }
+  }
+  document.getElementById('q-content').innerHTML='<div style="font-size:12px;color:var(--tx-s);padding:20px 0;text-align:center">판단 완료 — 결과를 아래에서 확인하세요</div>';
+  document.getElementById('law-content').innerHTML=
+    '<div class="law-basis">'+(node.basis||'')+'</div>'+
+    '<div class="law-text">'+(node.basisText||'위 법령 근거에 따라 판단되었습니다.')+'</div>';
+  document.getElementById('conclude-area').innerHTML=
+    '<div class="conclude-card '+cls+'">'+
+      '<div class="conclude-head"><span class="conclude-icon">'+icon+'</span><div class="conclude-title">'+node.title+'</div></div>'+
+      (node.reason?'<div class="conclude-reason">'+node.reason+'</div>':'')+
+      '<div class="conclude-basis">근거: '+node.basis+'</div>'+
+      facHtml+'</div>';
+  buildReport(node);
+  document.getElementById('report-area').style.display='block';
+  document.getElementById('action-row').style.display='flex';
+}
+
+function buildReport(node){
+  const dt=new Date().toISOString().slice(0,10);
+  const mName={완비:'다중이용업소 완비증명 검토',등급:'소방안전관리 등급 판정',면제:'소방시설 설치 면제 검토'}[currentMode];
+  const rLabel=node.result==='required'?'의무':node.result==='exempt'?'면제':'해당 없음';
+  const path=pathHistory.map((p,i)=>'  '+(i+1)+'. '+p.label).join('\n');
+  const fac=(node.facilities||[]).map(f=>'  ● '+f).join('\n');
+  let txt='══════════════════════════════════════════\n   행 정 판 단 검 토 서\n   소방행정 판단 네비게이션 시스템 v1.0\n   작성일: '+dt+'\n══════════════════════════════════════════\n\n';
+  txt+='[검토 유형] '+mName+'\n[판단 결과] '+rLabel+'\n\n[판단 경로]\n'+(path||'  (직접 결론)')+'\n\n[최종 판단]\n'+node.title+'\n\n[판단 이유]\n'+(node.reason||'법령 기준에 따라 판단되었습니다.')+'\n\n[법령 근거]\n'+node.basis;
+  if(fac)txt+='\n\n[설치 의무/대체 시설]\n'+fac;
+  txt+='\n\n══════════════════════════════════════════\n본 검토서는 AI 보조 도구에 의해 생성되었습니다.\n최종 법적 책임은 처분권자(담당 공무원)에게 있으며,\n관할 소방서에서 반드시 재확인하시기 바랍니다.\n══════════════════════════════════════════';
+  document.getElementById('report-area').innerHTML=
+    '<div class="report-box">'+
+      '<div class="report-head"><span class="report-head-t">📄 행정 판단 검토서</span></div>'+
+      '<div class="report-body"><pre class="report-pre" id="report-pre">'+txt+'</pre></div>'+
+    '</div>';
+}
+
+function copyReport(){
+  const el=document.getElementById('report-pre');
+  if(!el)return;
+  navigator.clipboard.writeText(el.textContent).then(showToast).catch(()=>alert('복사 실패'));
+}
+function showToast(){
+  const el=document.getElementById('toast');
+  el.className='toast show';setTimeout(()=>el.className='toast',2200);
+}
+
+setMode('완비');
+</script>
+</body>
+</html>
